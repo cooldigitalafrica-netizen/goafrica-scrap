@@ -23,8 +23,8 @@ Application web complète pour l'extraction et l'analyse de données d'entrepris
 
 ```bash
 # Cloner ce repository
-git clone https://github.com/iastudio225/Gafrica-scrap.git
-cd Gafrica-scrap
+git clone https://github.com/cooldigitalafrica-netizen/goafrica-scrap.git
+cd goafrica-scrap
 
 # Pousser vers votre Git (si vous avez fait des modifications locales)
 git add .

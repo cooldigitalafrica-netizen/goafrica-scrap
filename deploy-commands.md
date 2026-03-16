@@ -9,9 +9,7 @@ https://github.com/iastudio225/Gafrica-scrap.git
 
 ### 1. Informations de base
 ```
-Type: Docker Compose
-Source: GitHub
-Repository: https://github.com/iastudio225/Gafrica-scrap.git
+Repository: https://github.com/cooldigitalafrica-netizen/goafrica-scrap.git
 Branch: main
 Build Pack: Docker Compose
 ```

@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoAfrica Scraper</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f4f4f4;color:#1a1a1a}
+.sidebar{position:fixed;top:0;left:0;width:260px;height:100vh;background:#111;color:#fff;display:flex;flex-direction:column;z-index:100}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #222}
+.sidebar-header h1{font-size:16px;font-weight:600;margin-bottom:4px}
+.ver{font-size:11px;color:#666}
+.srv-row{padding:8px 16px;display:flex;align-items:center;gap:7px;font-size:11px;border-bottom:1px solid #222}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-g{background:#4caf50}.dot-r{background:#f44336}.dot-y{background:#ff9800;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.nav{padding:8px 0;flex:1;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:13px;color:#aaa;transition:.15s}
+.ni:hover{background:#1a1a1a;color:#fff}
+.ni.active{background:#1e1e1e;color:#fff;border-left:2px solid #fff}
+.ic{width:16px;text-align:center}
+.nbadge{margin-left:auto;background:#333;color:#aaa;font-size:10px;padding:1px 6px;border-radius:10px}
+.nbadge.on{background:#4caf50;color:#fff}
+.main{margin-left:260px;padding:24px;min-height:100vh}
+.pg{display:none}.pg.active{display:block}
+.ph{margin-bottom:20px}
+.ph h2{font-size:20px;font-weight:600}
+.ph p{font-size:13px;color:#888;margin-top:4px}
+.card{background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:20px;margin-bottom:16px}
+.ct{font-size:12px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.banner{padding:12px 16px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.b-ok{background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9}
+.b-w{background:#fff8e1;color:#e65100;border:1px solid #ffe082}
+.b-e{background:#ffebee;color:#c62828;border:1px solid #ffcdd2}
+.sbox{width:100%;padding:8px 12px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px;margin-bottom:10px;background:#f8f8f8}
+.sbox:focus{outline:none;border-color:#999;background:#fff}
+.sr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.sinfo{font-size:12px;color:#888}
+.tree{max-height:450px;overflow-y:auto;border:1px solid #e8e8e8;border-radius:8px}
+.cr{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;background:#f8f8f8;border-bottom:1px solid #eee;font-size:13px;font-weight:500;user-select:none}
+.cr:hover{background:#f0f0f0}
+.tog{font-size:10px;color:#bbb;width:14px;transition:transform .15s}
+.tog.open{transform:rotate(90deg)}
+.cc{margin-left:auto;font-size:11px;color:#bbb;font-weight:400}
+.sl{display:none}.sl.open{display:block}
+.subr{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 32px;border-bottom:1px solid #f5f5f5;font-size:12.5px;cursor:pointer}
+.subr:last-child{border-bottom:none}
+.subr:hover{background:#fafafa}
+.subr.hid{display:none}
+.snb{margin-left:auto;font-size:11px;color:#ccc}
+label{display:block;font-size:12px;color:#888;margin-bottom:5px}
+input[type=number]{padding:7px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px;width:100%}
+select{padding:7px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px;width:100%;background:#fff}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.ckr{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.ckr label{margin:0;font-size:13px;color:#333;cursor:pointer}
+.btn{padding:10px 18px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;border:none}
+.bp{background:#111;color:#fff}.bp:hover{background:#333}.bp:disabled{background:#ccc;cursor:not-allowed}
+.bd{background:#f44336;color:#fff}.bd:hover{background:#d32f2f}
+.bs{background:#fff;color:#333;border:1px solid #ddd}.bs:hover{background:#f5f5f5}
+.bsm{background:#fff;color:#666;border:1px solid #e0e0e0;border-radius:5px;padding:3px 10px;font-size:11px;cursor:pointer}
+.bsm:hover{background:#f0f0f0}
+.bf{width:100%}
+.qi{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8f8f8;border-radius:6px;font-size:12px;margin-bottom:4px;border:1px solid #eee}
+.qn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.qd{cursor:pointer;color:#ccc;font-size:14px}.qd:hover{color:#f44336}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.st{background:#f8f8f8;border-radius:8px;padding:14px;text-align:center;border:1px solid #eee}
+.sv{font-size:24px;font-weight:600;margin-top:4px}
+.sl2{font-size:11px;color:#aaa}
+.pb{height:5px;background:#eee;border-radius:3px;margin:10px 0 6px}
+.pf{height:100%;background:#111;border-radius:3px;transition:width .4s}
+.pl{font-size:12px;color:#aaa;margin-bottom:10px}
+.lb{background:#0f0f0f;color:#d4d4d4;border-radius:8px;padding:14px;font-family:Consolas,monospace;font-size:12px;height:280px;overflow-y:auto;line-height:1.8}
+.lok{color:#69f0ae}.ler{color:#ff5252}.lw{color:#ffb74d}.li{color:#78909c}
+.tw{overflow-x:auto;max-height:400px;overflow-y:auto}
+table{width:100%;font-size:12px;border-collapse:collapse;table-layout:fixed;min-width:800px}
+th{font-size:11px;font-weight:600;color:#888;text-align:left;padding:8px 10px;border-bottom:2px solid #eee;position:sticky;top:0;background:#fff;z-index:1}
+td{padding:7px 10px;border-bottom:1px solid #f5f5f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:#fafafa}
+.chip{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px}
+.cy{background:#e8f5e9;color:#2e7d32}.cn{background:#f0f0f0;color:#999}
+.empty{text-align:center;padding:3rem;color:#ccc;font-size:13px}
+.fi{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #eee;border-radius:7px;margin-bottom:8px;background:#fafafa}
+/* Planification */
+.sched-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #eee;border-radius:8px;margin-bottom:8px;background:#fff}
+.sched-icon{width:38px;height:38px;background:#e3f2fd;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sched-info{flex:1;min-width:0}
+.sched-title{font-size:13px;font-weight:500}
+.sched-meta{font-size:11px;color:#aaa;margin-top:2px}
+.sched-del{cursor:pointer;color:#ccc;font-size:16px}.sched-del:hover{color:#f44336}
+/* Enrichissement */
+.enrich-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#f8f8f8;border-radius:6px;font-size:12px;margin-bottom:4px;border:1px solid #eee}
+/* Thread slider */
+.range-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.range-row input[type=range]{flex:1;accent-color:#111}
+.range-val{font-size:13px;font-weight:600;width:24px;text-align:center}
+/* Progress enrich */
+.enrich-prog{margin-top:8px;font-size:12px;color:#888}
+/* ── Visualisation ── */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.chart-box{background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:20px}
+.chart-title{font-size:12px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+canvas{max-height:280px}
+/* Map */
+#africa-map{width:100%;height:420px;border-radius:8px;border:1px solid #e8e8e8;overflow:hidden}
+/* ── Recherche ── */
+.search-filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin-bottom:14px;align-items:end}
+.search-filters input,.search-filters select{padding:8px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px;width:100%}
+.res-count{font-size:12px;color:#888;margin-bottom:8px}
+.res-table{overflow-x:auto;max-height:500px;overflow-y:auto}
+/* ── Email ── */
+.email-field{margin-bottom:14px}
+.email-field label{display:block;font-size:12px;color:#888;margin-bottom:5px}
+.email-field input{width:100%;padding:8px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px}
+.email-field input:focus{outline:none;border-color:#666}
+.status-ok{color:#2e7d32;background:#e8f5e9;border:1px solid #c8e6c9;padding:8px 14px;border-radius:6px;font-size:13px;margin-top:8px}
+.status-err{color:#c62828;background:#ffebee;border:1px solid #ffcdd2;padding:8px 14px;border-radius:6px;font-size:13px;margin-top:8px}
+
+
+/* ── Dashboard ── */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.dash-card{border-radius:10px;padding:18px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.dash-card::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.1)}
+.dash-v{font-size:28px;font-weight:700;margin:6px 0 2px}
+.dash-l{font-size:11px;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
+.dash-sub{font-size:11px;opacity:.7;margin-top:2px}
+.dash-c1{background:linear-gradient(135deg,#1976D2,#42A5F5)}
+.dash-c2{background:linear-gradient(135deg,#388E3C,#66BB6A)}
+.dash-c3{background:linear-gradient(135deg,#F57C00,#FFA726)}
+.dash-c4{background:linear-gradient(135deg,#7B1FA2,#AB47BC)}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar-label{font-size:12px;color:#555;width:180px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:10px;background:#f0f0f0;border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.bar-val{font-size:11px;color:#888;width:60px;text-align:right;flex-shrink:0;font-weight:500}
+
+/* ── Historique ── */
+.hist-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #eee;border-radius:8px;margin-bottom:8px;background:#fff;cursor:pointer;transition:.15s}
+.hist-item:hover{background:#fafafa;border-color:#ddd}
+.hist-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.hi-done{background:#e8f5e9}.hi-stop{background:#fff8e1}.hi-err{background:#ffebee}
+.hist-info{flex:1;min-width:0}
+.hist-title{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-meta{font-size:11px;color:#aaa;margin-top:2px}
+.hist-stat{text-align:right;flex-shrink:0}
+.hist-n{font-size:16px;font-weight:600}
+.hist-d{font-size:11px;color:#aaa}
+.pill{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500}
+.p-done{background:#e8f5e9;color:#2e7d32}.p-stop{background:#fff8e1;color:#e65100}.p-err{background:#ffebee;color:#c62828}
+
+/* ── Toast notification ── */
+.toast{position:fixed;bottom:24px;right:24px;background:#111;color:#fff;padding:14px 20px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:12px;z-index:9999;transform:translateY(100px);opacity:0;transition:all .3s;max-width:380px;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-icon{font-size:20px;flex-shrink:0}
+.toast-close{margin-left:auto;cursor:pointer;color:#aaa;font-size:16px;padding:0 2px}
+.toast-close:hover{color:#fff}
+
+/* ── Notif settings ── */
+.notif-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.notif-row:last-child{border-bottom:none}
+.toggle{position:relative;display:inline-block;width:40px;height:22px}
+.toggle input{opacity:0;width:0;height:0}
+.tslider{position:absolute;inset:0;background:#ddd;border-radius:11px;cursor:pointer;transition:.3s}
+.tslider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked+.tslider{background:#111}
+.toggle input:checked+.tslider:before{transform:translateX(18px)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</head>
+<body>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">🔔</span>
+  <div>
+    <div style="font-weight:500" id="toast-title"></div>
+    <div style="font-size:12px;color:#aaa;margin-top:2px" id="toast-msg"></div>
+  </div>
+  <span class="toast-close" onclick="closeToast()">✕</span>
+</div>
+
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h1>GoAfrica Scraper</h1>
+    <div class="ver">v6 - Extraction réelle</div>
+  </div>
+  <div class="srv-row">
+    <div class="dot dot-y" id="sdot"></div>
+    <span id="slabel">Connexion...</span>
+  </div>
+  <nav class="nav">
+    <div class="ni active" onclick="goTo('dash')" id="nav-dash"><span class="ic">🏠</span>Tableau de bord</div>
+    <div class="ni" onclick="goTo('config')" id="nav-config"><span class="ic">⚙️</span>Configuration</div>
+    <div class="ni" onclick="goTo('queue')" id="nav-queue"><span class="ic">📋</span>File d'attente<span class="nbadge" id="qbadge">0</span></div>
+    <div class="ni" onclick="goTo('extract')" id="nav-extract"><span class="ic">⚡</span>Extraction<span class="nbadge" id="jbadge"></span></div>
+    <div class="ni" onclick="goTo('results')" id="nav-results"><span class="ic">📊</span>Résultats</div>
+    <div class="ni" onclick="goTo('history')" id="nav-history"><span class="ic">🕐</span>Historique<span class="nbadge" id="hbadge">0</span></div>
+    <div class="ni" onclick="goTo('files')" id="nav-files"><span class="ic">📁</span>Fichiers CSV<span class="nbadge" id="fbadge">0</span></div>
+    <div class="ni" onclick="goTo('schedule')" id="nav-schedule"><span class="ic">⏰</span>Planification<span class="nbadge" id="schbadge">0</span></div>
+    <div class="ni" onclick="goTo('enrich')" id="nav-enrich"><span class="ic">✨</span>Enrichissement</div>
+    <div class="ni" onclick="goTo('charts')" id="nav-charts"><span class="ic">📈</span>Visualisation</div>
+    <div class="ni" onclick="goTo('search')" id="nav-search"><span class="ic">🔍</span>Recherche</div>
+    <div class="ni" onclick="goTo('email')" id="nav-email"><span class="ic">📧</span>Email</div>
+    <div class="ni" onclick="goTo('settings')" id="nav-settings"><span class="ic">🔔</span>Notifications</div>
+  </nav>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="pg active" id="pg-dash">
+    <div class="ph"><h2>Tableau de bord</h2><p>Vue globale de toutes vos extractions</p></div>
+    <div class="dash-grid">
+      <div class="dash-card dash-c1"><div class="dash-l">Entreprises extraites</div><div class="dash-v" id="db-total">-</div><div class="dash-sub">tous fichiers CSV</div></div>
+      <div class="dash-card dash-c2"><div class="dash-l">Fichiers CSV</div><div class="dash-v" id="db-files">-</div><div class="dash-sub">dans goafrica_data/</div></div>
+      <div class="dash-card dash-c3"><div class="dash-l">Extractions terminées</div><div class="dash-v" id="db-jobs">-</div><div class="dash-sub">cette session</div></div>
+      <div class="dash-card dash-c4"><div class="dash-l">Catalogue</div><div class="dash-v" id="db-cats">-</div><div class="dash-sub">catégories chargées</div></div>
+    </div>
+    <div class="card">
+      <div class="ct">Entreprises par fichier CSV</div>
+      <div id="db-bars"><div class="empty">Aucune donnée - lancez une extraction</div></div>
+    </div>
+    <div class="card">
+      <div class="ct">Dernière extraction</div>
+      <div id="db-last"><div class="empty">Aucune extraction cette session</div></div>
+    </div>
+  </div>
+
+  <!-- CONFIG -->
+  <div class="pg" id="pg-config">
+    <div class="ph"><h2>Configuration</h2><p>Sélectionnez les sous-catégories à extraire</p></div>
+    <div id="banner" class="banner b-w">⏳ Connexion au serveur local...</div>
+    <div class="card">
+      <div class="sr">
+        <span class="sinfo" id="sel-info">Aucune sélection</span>
+        <div style="display:flex;gap:6px">
+          <button class="bsm" onclick="selAll()">Tout</button>
+          <button class="bsm" onclick="selNone()">Aucun</button>
+        </div>
+      </div>
+      <input class="sbox" id="search" placeholder="🔍 Rechercher..." oninput="filterTree(this.value)">
+      <div class="tree" id="tree"><div class="empty">Chargement...</div></div>
+    </div>
+    <div class="card">
+      <div class="ct">Paramètres</div>
+      <div class="r2">
+        <div><label>Pages max (0 = toutes)</label><input type="number" id="max-p" value="0" min="0"></div>
+        <div><label>Pause entre requêtes (s)</label><input type="number" id="pause" value="1.5" min="0.5" step="0.5"></div>
+      </div>
+      <div class="r2" style="margin-bottom:14px">
+        <div>
+          <label>Filtrer par pays</label>
+          <select id="country-sel">
+            <option value="">🌍 Toute l'Afrique</option>
+            <option value="ci">🇨🇮 Côte d'Ivoire</option>
+            <option value="sn">🇸🇳 Sénégal</option>
+            <option value="cm">🇨🇲 Cameroun</option>
+            <option value="tg">🇹🇬 Togo</option>
+            <option value="bj">🇧🇯 Bénin</option>
+            <option value="ml">🇲🇱 Mali</option>
+            <option value="bf">🇧🇫 Burkina Faso</option>
+            <option value="gn">🇬🇳 Guinée</option>
+            <option value="ma">🇲🇦 Maroc</option>
+            <option value="dz">🇩🇿 Algérie</option>
+            <option value="tn">🇹🇳 Tunisie</option>
+            <option value="ng">🇳🇬 Nigéria</option>
+            <option value="gh">🇬🇭 Ghana</option>
+            <option value="ke">🇰🇪 Kenya</option>
+            <option value="za">🇿🇦 Afrique du Sud</option>
+            <option value="cd">🇨🇩 Congo-Kinshasa</option>
+            <option value="cg">🇨🇬 Congo-Brazzaville</option>
+            <option value="ga">🇬🇦 Gabon</option>
+            <option value="mg">🇲🇬 Madagascar</option>
+            <option value="eg">🇪🇬 Égypte</option>
+            <option value="ne">🇳🇪 Niger</option>
+            <option value="td">🇹🇩 Tchad</option>
+            <option value="mr">🇲🇷 Mauritanie</option>
+            <option value="lr">🇱🇷 Liberia</option>
+            <option value="sl">🇸🇱 Sierra Leone</option>
+            <option value="gm">🇬🇲 Gambie</option>
+            <option value="bi">🇧🇮 Burundi</option>
+            <option value="rw">🇷🇼 Rwanda</option>
+            <option value="na">🇳🇦 Namibie</option>
+            <option value="dj">🇩🇯 Djibouti</option>
+            <option value="et">🇪🇹 Éthiopie</option>
+            <option value="mu">🇲🇺 Maurice</option>
+          </select>
+        </div>
+        <div>
+          <label>Options</label>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+            <input type="checkbox" id="dedup-cb" checked>
+            <label for="dedup-cb" style="margin:0;font-size:13px;color:#333;cursor:pointer">Dédoublonnage automatique</label>
+          </div>
+        </div>
+      </div>
+      <!-- Multi-thread -->
+      <div style="margin-bottom:14px">
+        <label>Threads parallèles (1 = séquentiel, 5 = maximum)</label>
+        <div class="range-row">
+          <input type="range" id="threads-range" min="1" max="5" value="1" oninput="document.getElementById('threads-val').textContent=this.value;updateThreadWarning()">
+          <span class="range-val" id="threads-val">1</span>
+        </div>
+        <div id="thread-warn" style="font-size:11px;color:#e65100;display:none">⚠️ Plus de threads = plus rapide mais risque de blocage. Recommandé : 2-3 max.</div>
+      </div>
+      <!-- Enrichissement -->
+      <div class="r2" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="enrich-cb">
+          <label for="enrich-cb" style="margin:0;font-size:13px;color:#333;cursor:pointer">✨ Enrichir après extraction</label>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="geocode-cb">
+          <label for="geocode-cb" style="margin:0;font-size:13px;color:#333;cursor:pointer">📍 Géocodage (lat/lng)</label>
+        </div>
+      </div>
+      <div class="ckr"><input type="checkbox" id="rcb"><label for="rcb">--resume : reprendre les extractions interrompues</label></div>
+      <button class="btn bp bf" onclick="addToQueue()">Ajouter à la file d'attente →</button>
+    </div>
+  </div>
+
+  <!-- QUEUE -->
+  <div class="pg" id="pg-queue">
+    <div class="ph"><h2>File d'attente</h2><p id="qsub">Aucune sous-catégorie</p></div>
+    <div class="card">
+      <div class="sr">
+        <span class="sinfo" id="qclabel">0 élément</span>
+        <button class="bsm" onclick="clearQueue()">Vider</button>
+      </div>
+      <div id="qlist" style="max-height:350px;overflow-y:auto;margin-bottom:14px">
+        <div class="empty">Ajoutez des sous-catégories depuis Configuration.</div>
+      </div>
+      <button class="btn bp bf" id="btnlaunch" onclick="launchExtraction()">⚡ Lancer l'extraction réelle</button>
+    </div>
+  </div>
+
+  <!-- EXTRACT -->
+  <div class="pg" id="pg-extract">
+    <div class="ph"><h2>Extraction</h2><p id="esub">-</p></div>
+    <div class="card">
+      <div class="sg">
+        <div class="st"><div class="sl2">Extraites</div><div class="sv" id="sdone">0</div></div>
+        <div class="st"><div class="sl2">Erreurs</div><div class="sv" id="serr">0</div></div>
+        <div class="st"><div class="sl2">Page</div><div class="sv" id="spage">-</div></div>
+        <div class="st"><div class="sl2">Statut</div><div class="sv" id="sstatus" style="font-size:13px;margin-top:8px">-</div></div>
+      </div>
+      <div class="pb"><div class="pf" id="pfill" style="width:0%"></div></div>
+      <p class="pl" id="plbl">-</p>
+      <div class="lb" id="logbox"><span class="li">En attente...</span></div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn bd" id="btnstop" onclick="stopJob()" disabled>⛔ Arrêter</button>
+        <button class="btn bs" onclick="goTo('results')" style="margin-left:auto">Voir résultats →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="pg" id="pg-results">
+    <div class="ph"><h2>Résultats</h2><p>Dernières entreprises extraites en temps réel</p></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <span id="rc" style="font-size:13px;color:#888">0 entreprises</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn bs" onclick="dlCSV()">⬇️ CSV</button>
+          <button class="btn bs" onclick="dlXLSX()" style="background:#217346;color:#fff;border-color:#217346">📊 Excel</button>
+        </div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th style="width:140px">Nom</th><th style="width:100px">Sous-catégorie</th>
+            <th style="width:80px">Pays</th><th style="width:75px">Ville</th>
+            <th style="width:120px">Téléphone 1</th><th style="width:120px">Téléphone 2</th>
+            <th style="width:55px">Site</th><th style="width:50px">Note</th><th style="width:55px">Premium</th>
+          </tr></thead>
+          <tbody id="rbody"></tbody>
+        </table>
+      </div>
+      <div id="rempty" class="empty">Lancez une extraction pour voir les résultats.</div>
+    </div>
+  </div>
+
+  <!-- HISTORIQUE -->
+  <div class="pg" id="pg-history">
+    <div class="ph"><h2>Historique</h2><p>Toutes les extractions de cette session</p></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <span id="hist-count" style="font-size:13px;color:#888">0 extraction</span>
+        <button class="bsm" onclick="clearHistory()">Effacer l'historique</button>
+      </div>
+      <div id="hist-list"><div class="empty">Aucune extraction cette session.</div></div>
+    </div>
+  </div>
+
+
+  <!-- PLANIFICATION -->
+  <div class="pg" id="pg-schedule">
+    <div class="ph"><h2>Planification</h2><p>Programmez des extractions automatiques</p></div>
+    <div class="card">
+      <div class="ct">Nouvelle planification</div>
+      <div class="r2">
+        <div>
+          <label>Sous-catégories (depuis la file d'attente)</label>
+          <div id="sched-queue-info" style="padding:8px 10px;background:#f8f8f8;border:1px solid #e0e0e0;border-radius:6px;font-size:13px;color:#888">
+            Remplissez d'abord la file d'attente
+          </div>
+        </div>
+        <div>
+          <label>Pays</label>
+          <select id="sched-country">
+            <option value="">🌍 Toute l'Afrique</option>
+            <option value="ci">🇨🇮 Côte d'Ivoire</option>
+            <option value="sn">🇸🇳 Sénégal</option>
+            <option value="cm">🇨🇲 Cameroun</option>
+            <option value="tg">🇹🇬 Togo</option>
+            <option value="bj">🇧🇯 Bénin</option>
+            <option value="gh">🇬🇭 Ghana</option>
+            <option value="ma">🇲🇦 Maroc</option>
+            <option value="ng">🇳🇬 Nigéria</option>
+          </select>
+        </div>
+      </div>
+      <div class="r2">
+        <div>
+          <label>Heure de lancement</label>
+          <input type="time" id="sched-time" value="02:00" style="width:100%;padding:7px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px">
+        </div>
+        <div>
+          <label>Répétition</label>
+          <select id="sched-repeat">
+            <option value="once">Une seule fois (aujourd'hui)</option>
+            <option value="daily">Tous les jours</option>
+            <option value="weekly">Toutes les semaines</option>
+          </select>
+        </div>
+      </div>
+      <div class="r2" style="margin-bottom:14px">
+        <div>
+          <label>Threads</label>
+          <input type="number" id="sched-threads" value="1" min="1" max="5">
+        </div>
+        <div>
+          <label>Pages max (0 = toutes)</label>
+          <input type="number" id="sched-maxp" value="0" min="0">
+        </div>
+      </div>
+      <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:7px;padding:10px 14px;font-size:12px;color:#e65100;margin-bottom:14px">
+        ⚠️ Le serveur <code>python server.py</code> doit rester ouvert pour que la planification s'exécute.
+      </div>
+      <button class="btn bp bf" onclick="addSchedule()">⏰ Planifier cette extraction</button>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="ct" style="margin:0">Planifications actives</div>
+        <button class="bsm" onclick="loadSchedules()">🔄 Rafraîchir</button>
+      </div>
+      <div id="sched-list"><div class="empty">Aucune planification active.</div></div>
+    </div>
+  </div>
+
+  <!-- ENRICHISSEMENT -->
+  <div class="pg" id="pg-enrich">
+    <div class="ph"><h2>Enrichissement</h2><p>Validation des téléphones · Géocodage GPS des adresses</p></div>
+    <div class="card">
+      <div class="ct">Fichiers disponibles</div>
+      <div id="enrich-files"><div class="empty">Chargement...</div></div>
+    </div>
+    <div class="card" id="enrich-options-card" style="display:none">
+      <div class="ct">Options d'enrichissement</div>
+      <div id="enrich-selected-label" style="font-size:13px;color:#555;margin-bottom:14px"></div>
+      <div class="r2" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="enrich-phones" checked>
+          <label for="enrich-phones" style="margin:0;font-size:13px;color:#333;cursor:pointer">📞 Valider et formater les téléphones</label>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="enrich-geo">
+          <label for="enrich-geo" style="margin:0;font-size:13px;color:#333;cursor:pointer">📍 Géocodage GPS (lat/lng)</label>
+        </div>
+      </div>
+      <div id="geocode-warn" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:7px;padding:10px 14px;font-size:12px;color:#e65100;margin-bottom:14px">
+        ⚠️ Le géocodage utilise OpenStreetMap (gratuit). Comptez ~2s par entreprise. Pour 1 000 entreprises ≈ 30 min.
+      </div>
+      <div>
+        <label>Code pays (pour validation téléphones)</label>
+        <select id="enrich-country" style="max-width:300px">
+          <option value="">Auto-détection</option>
+          <option value="ci">🇨🇮 Côte d'Ivoire</option>
+          <option value="sn">🇸🇳 Sénégal</option>
+          <option value="cm">🇨🇲 Cameroun</option>
+          <option value="tg">🇹🇬 Togo</option>
+          <option value="bj">🇧🇯 Bénin</option>
+          <option value="gh">🇬🇭 Ghana</option>
+          <option value="ma">🇲🇦 Maroc</option>
+          <option value="ng">🇳🇬 Nigéria</option>
+        </select>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px">
+        <button class="btn bp" onclick="launchEnrich()">✨ Lancer l'enrichissement</button>
+        <button class="btn bs" onclick="cancelEnrichSel()">Annuler</button>
+      </div>
+    </div>
+    <div class="card" id="enrich-progress-card" style="display:none">
+      <div class="ct">Progression</div>
+      <div class="lb" id="enrich-log" style="height:200px"><span class="li">En attente...</span></div>
+      <div class="enrich-prog" id="enrich-prog-label"></div>
+    </div>
+  </div>
+  <!-- FILES -->
+  <div class="pg" id="pg-files">
+    <div class="ph"><h2>Fichiers CSV</h2><p>Tous les fichiers dans <code>goafrica_data/</code></p></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <span id="fcount" style="font-size:13px;color:#888">-</span>
+        <div style="display:flex;gap:8px">
+          <button class="bsm" onclick="loadFiles()">🔄 Rafraîchir</button>
+          <button class="bsm" onclick="deleteAllFiles()" style="color:#c62828;border-color:#ffcdd2">🗑 Tout supprimer</button>
+        </div>
+      </div>
+      <div id="flist"><div class="empty">Aucun fichier CSV.</div></div>
+    </div>
+  </div>
+
+
+  <!-- VISUALISATION -->
+  <div class="pg" id="pg-charts">
+    <div class="ph"><h2>Visualisation</h2><p>Graphiques et carte à partir de vos données extraites</p></div>
+    <div class="chart-grid">
+      <div class="chart-box">
+        <div class="chart-title">Entreprises par pays</div>
+        <canvas id="chart-pays"></canvas>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Premium vs Standard</div>
+        <canvas id="chart-premium"></canvas>
+      </div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-box">
+        <div class="chart-title">Top 10 sous-catégories</div>
+        <canvas id="chart-cats"></canvas>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Distribution des notes</div>
+        <canvas id="chart-notes"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Carte d'Afrique - Entreprises par pays</div>
+      <div id="africa-map"></div>
+      <div id="map-legend" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12px"></div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:13px;color:#888;margin-bottom:8px">Récapitulatif qualité des données</div>
+      <div style="display:flex;justify-content:center;gap:24px" id="quality-stats">
+        <div><div style="font-size:22px;font-weight:700" id="q-phone">-</div><div style="font-size:11px;color:#aaa">Avec téléphone</div></div>
+        <div><div style="font-size:22px;font-weight:700" id="q-site">-</div><div style="font-size:11px;color:#aaa">Avec site web</div></div>
+        <div><div style="font-size:22px;font-weight:700" id="q-note">-</div><div style="font-size:11px;color:#aaa">Avec note</div></div>
+        <div><div style="font-size:22px;font-weight:700" id="q-total">-</div><div style="font-size:11px;color:#aaa">Total entreprises</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECHERCHE -->
+  <div class="pg" id="pg-search">
+    <div class="ph"><h2>Recherche</h2><p>Filtrez et explorez toutes vos données extraites</p></div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px">
+        <div>
+          <label>Recherche libre</label>
+          <input type="text" id="s-q" placeholder="Nom, adresse, description... (vide = tout afficher)" oninput="debounceSearch()" style="width:100%;padding:8px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px">
+        </div>
+        <div>
+          <label>Premium</label>
+          <select id="s-premium" onchange="runSearch()" style="width:100%;padding:8px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px">
+            <option value="">Tous</option>
+            <option value="Oui">⭐ Premium uniquement</option>
+            <option value="Non">Standard uniquement</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:14px;align-items:end">
+        <div>
+          <label>Pays</label>
+          <select id="s-pays" onchange="runSearch()" style="width:100%;padding:8px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px">
+            <option value="">🌍 Tous les pays</option>
+          </select>
+        </div>
+        <div>
+          <label>Sous-catégorie</label>
+          <select id="s-cat" onchange="runSearch()" style="width:100%;padding:8px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px">
+            <option value="">📂 Toutes les catégories</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn bp" onclick="runSearch()" style="white-space:nowrap;height:38px">🔍 Rechercher</button>
+        </div>
+      </div>
+      <div id="s-count" class="res-count">Tapez pour rechercher...</div>
+      <div class="res-table">
+        <table>
+          <thead><tr>
+            <th style="width:160px">Nom</th>
+            <th style="width:120px">Sous-catégorie</th>
+            <th style="width:80px">Pays</th>
+            <th style="width:80px">Ville</th>
+            <th style="width:130px">Téléphone</th>
+            <th style="width:60px">Site</th>
+            <th style="width:50px">Note</th>
+            <th style="width:55px">Premium</th>
+          </tr></thead>
+          <tbody id="s-body"></tbody>
+        </table>
+      </div>
+      <div id="s-empty" class="empty">Aucun résultat trouvé.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <button class="bsm" id="s-prev" onclick="searchPage(-1)" disabled>← Précédent</button>
+        <span id="s-page-info" style="font-size:12px;color:#888"></span>
+        <button class="bsm" id="s-next" onclick="searchPage(1)" disabled>Suivant →</button>
+      </div>
+    </div>
+    <div class="card" style="padding:12px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13px;color:#555">Exporter les résultats filtrés</span>
+        <button class="btn bs" onclick="exportSearch()" style="font-size:12px;padding:6px 14px">⬇️ Exporter CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL -->
+  <div class="pg" id="pg-email">
+    <div class="ph"><h2>Email</h2><p>Recevez un rapport automatique à la fin de chaque extraction</p></div>
+    <div class="card">
+      <div class="ct">Configuration SMTP</div>
+      <div class="r2">
+        <div class="email-field">
+          <label>Serveur SMTP</label>
+          <input type="text" id="em-host" value="smtp.gmail.com" placeholder="smtp.gmail.com">
+        </div>
+        <div class="email-field">
+          <label>Port</label>
+          <input type="number" id="em-port" value="587">
+        </div>
+      </div>
+      <div class="r2">
+        <div class="email-field">
+          <label>Email expéditeur</label>
+          <input type="email" id="em-user" placeholder="moncompte@gmail.com">
+        </div>
+        <div class="email-field">
+          <label>Mot de passe (ou App Password)</label>
+          <input type="password" id="em-pass" placeholder="••••••••••••">
+        </div>
+      </div>
+      <div class="email-field">
+        <label>Email destinataire</label>
+        <input type="email" id="em-to" placeholder="rapport@monentreprise.com">
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <input type="checkbox" id="em-attach" checked>
+        <label for="em-attach" style="margin:0;font-size:13px;color:#333;cursor:pointer">Joindre le CSV en pièce jointe (max 5 MB par fichier)</label>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px">
+        <input type="checkbox" id="em-enabled">
+        <label for="em-enabled" style="margin:0;font-size:13px;font-weight:500;color:#333;cursor:pointer">✅ Activer l'envoi automatique après chaque extraction</label>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn bp" onclick="saveEmail()">💾 Sauvegarder</button>
+        <button class="btn bs" onclick="testEmail()">📧 Envoyer un email de test</button>
+      </div>
+      <div id="em-status" style="margin-top:12px;display:none"></div>
+    </div>
+    <div class="card" style="background:#f8f8f8">
+      <div class="ct">💡 Configuration Gmail</div>
+      <p style="font-size:13px;color:#555;line-height:1.8">
+        Pour Gmail, utilisez un <b>App Password</b> (mot de passe d'application) :<br>
+        1. Allez dans <b>Compte Google → Sécurité → Validation en 2 étapes</b><br>
+        2. En bas : <b>Mots de passe des applications</b><br>
+        3. Créez un mot de passe pour "Autre (GoAfrica Scraper)"<br>
+        4. Copiez le code à 16 caractères généré ici<br><br>
+        Pour <b>Outlook/Office 365</b> : smtp.office365.com, port 587<br>
+        Pour <b>Yahoo</b> : smtp.mail.yahoo.com, port 587
+      </p>
+    </div>
+  </div>
+  <!-- NOTIFICATIONS SETTINGS -->
+  <div class="pg" id="pg-settings">
+    <div class="ph"><h2>Notifications</h2><p>Configurez les alertes de fin d'extraction</p></div>
+    <div class="card">
+      <div class="ct">Canaux de notification</div>
+      <div class="notif-row">
+        <div>
+          <div style="font-size:13px;font-weight:500">🔔 Notification navigateur</div>
+          <div style="font-size:11px;color:#aaa;margin-top:3px">Alerte système quand l'extraction se termine</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="notif-browser" onchange="toggleBrowserNotif(this.checked)"><span class="tslider"></span></label>
+      </div>
+      <div class="notif-row">
+        <div>
+          <div style="font-size:13px;font-weight:500">🔊 Son de fin</div>
+          <div style="font-size:11px;color:#aaa;margin-top:3px">Bip sonore à la fin de chaque extraction</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="notif-sound" checked><span class="tslider"></span></label>
+      </div>
+      <div class="notif-row">
+        <div>
+          <div style="font-size:13px;font-weight:500">💬 Toast (popup bas de page)</div>
+          <div style="font-size:11px;color:#aaa;margin-top:3px">Message récapitulatif en bas à droite</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="notif-toast" checked><span class="tslider"></span></label>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn bs" onclick="testNotif()">🧪 Tester les notifications</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Aperçu</div>
+      <p style="font-size:13px;color:#666;line-height:1.7">
+        Quand une extraction se termine, vous recevez :<br>
+        • Un <b>son</b> (bip court) si activé<br>
+        • Un <b>toast</b> en bas à droite avec le résumé (X entreprises extraites)<br>
+        • Une <b>notification système</b> du navigateur si autorisée<br><br>
+        Pour les notifications navigateur, votre navigateur vous demandera la permission au premier clic.
+      </p>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+const API="http://localhost:5000/api";
+let catalogue=null,selected=new Set(),queue=[],jobId=null,pollT=null,srvOk=false,lastLog=0;
+let history_=[];  // historique des jobs terminés
+
+// ── Notifications ──────────────────────────────────────────────
+function playBeep(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator();const g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type='sine';o.frequency.value=880;
+    g.gain.setValueAtTime(0,ctx.currentTime);
+    g.gain.linearRampToValueAtTime(0.3,ctx.currentTime+0.05);
+    g.gain.linearRampToValueAtTime(0,ctx.currentTime+0.4);
+    o.start(ctx.currentTime);o.stop(ctx.currentTime+0.4);
+    setTimeout(()=>{
+      const o2=ctx.createOscillator();const g2=ctx.createGain();
+      o2.connect(g2);g2.connect(ctx.destination);
+      o2.type='sine';o2.frequency.value=1100;
+      g2.gain.setValueAtTime(0,ctx.currentTime);
+      g2.gain.linearRampToValueAtTime(0.2,ctx.currentTime+0.05);
+      g2.gain.linearRampToValueAtTime(0,ctx.currentTime+0.3);
+      o2.start(ctx.currentTime);o2.stop(ctx.currentTime+0.3);
+    },300);
+  }catch(e){}
+}
+
+let toastTimer=null;
+function showToast(icon,title,msg,duration=6000){
+  if(!document.getElementById('notif-toast').checked)return;
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-title').textContent=title;
+  document.getElementById('toast-msg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),duration);
+}
+function closeToast(){document.getElementById('toast').classList.remove('show');}
+
+async function toggleBrowserNotif(checked){
+  if(checked){
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){
+      document.getElementById('notif-browser').checked=false;
+      showToast('⚠️','Permission refusée','Activez les notifications dans les paramètres du navigateur.');
+    }else{
+      showToast('✅','Notifications activées','Vous recevrez une alerte à la fin de chaque extraction.');
+    }
+  }
+}
+
+function sendBrowserNotif(title,body){
+  if(!document.getElementById('notif-browser').checked)return;
+  if(Notification.permission==='granted'){
+    new Notification(title,{body,icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🌍</text></svg>'});
+  }
+}
+
+function notify(job){
+  const n=job.done;const e=job.errors;
+  const slugs=job.slugs||[];const label=slugs.length===1?slugs[0]:`${slugs.length} sous-catégories`;
+  const status=job.status==='done'?'✅':'⛔';
+  const title=`${status} Extraction terminée`;
+  const msg=`${label} - ${n.toLocaleString()} entreprises${e>0?`, ${e} erreurs`:''}`;
+  if(document.getElementById('notif-sound').checked)playBeep();
+  showToast(status==='✅'?'✅':'⛔',title,msg,8000);
+  sendBrowserNotif(title,msg);
+}
+
+function testNotif(){
+  playBeep();
+  showToast('✅','Test notification','Extraction terminée - 1 258 entreprises extraites',5000);
+  sendBrowserNotif('Test GoAfrica Scraper','Ceci est une notification de test.');
+}
+
+// ── Serveur ────────────────────────────────────────────────────
+async function checkServer(){
+  try{
+    const r=await fetch(API+"/status",{signal:AbortSignal.timeout(3000)});
+    const d=await r.json();
+    srvOk=true;
+    document.getElementById('sdot').className='dot dot-g';
+    document.getElementById('slabel').textContent='Serveur connecté ✓';
+    if(d.catalogue){
+      setBanner('ok','✅ Serveur connecté - Catalogue chargé');
+      await loadCatalogue();
+    }else{
+      setBanner('w','⚠️ Catalogue absent. Lance : <code>python scrape_goafrica_v6.py --catalogue</code>');
+    }
+    loadFiles();loadDash();loadSearchFilters();
+  }catch(e){
+    srvOk=false;
+    document.getElementById('sdot').className='dot dot-r';
+    document.getElementById('slabel').textContent='Serveur non connecté';
+    setBanner('e','❌ Serveur non démarré - Lance <code>python server.py</code> puis recharge.');
+    document.getElementById('tree').innerHTML='<div class="empty" style="color:#f44336">Lance <b>python server.py</b></div>';
+    setTimeout(checkServer,5000);
+  }
+}
+function setBanner(t,h){const b=document.getElementById('banner');b.className='banner b-'+t;b.innerHTML=h;}
+
+// ── Catalogue ──────────────────────────────────────────────────
+async function loadCatalogue(){
+  const r=await fetch(API+"/catalogue");
+  catalogue=await r.json();
+  buildTree('');
+  document.getElementById('db-cats').textContent=catalogue.length;
+}
+
+function buildTree(f){
+  const fl=f.toLowerCase().trim();
+  const tree=document.getElementById('tree');
+  if(!catalogue)return;
+  tree.innerHTML='';
+  catalogue.forEach((cat,ci)=>{
+    const subs=cat.sous_categories||[];
+    const match=subs.filter(s=>!fl||s.label.toLowerCase().includes(fl)||cat.label.toLowerCase().includes(fl));
+    if(fl&&match.length===0)return;
+    const selC=subs.filter(s=>selected.has(s.slug)).length;
+    const div=document.createElement('div');
+    const row=document.createElement('div');
+    row.className='cr';
+    row.innerHTML=`<span class="tog${fl?' open':''}" id="t${ci}">▶</span><input type="checkbox" id="cc${ci}" style="flex-shrink:0"><span style="flex:1">${cat.label}</span><span class="cc">${match.length}/${subs.length}</span>`;
+    const cb=row.querySelector('input');
+    if(selC===subs.length&&subs.length>0)cb.checked=true;
+    else if(selC>0)setTimeout(()=>{cb.indeterminate=true;},0);
+    cb.addEventListener('change',e=>{e.stopPropagation();catSel(ci,e.target.checked);});
+    row.querySelector('.tog').addEventListener('click',e=>{e.stopPropagation();topen(ci);});
+    row.addEventListener('click',e=>{if(e.target.tagName!=='INPUT')topen(ci);});
+    const sl=document.createElement('div');
+    sl.className='sl'+(fl?' open':'');sl.id='s'+ci;
+    subs.forEach((sub)=>{
+      const ok=!fl||sub.label.toLowerCase().includes(fl)||cat.label.toLowerCase().includes(fl);
+      const sr=document.createElement('div');
+      sr.className='subr'+(ok?'':' hid');
+      sr.innerHTML=`<input type="checkbox" ${selected.has(sub.slug)?'checked':''}><span style="flex:1">${sub.label}</span>${sub.nb_entreprises?`<span class="snb">${sub.nb_entreprises.toLocaleString()}</span>`:''}`;
+      sr.querySelector('input').addEventListener('change',e=>{e.stopPropagation();subSel(sub.slug,e.target.checked,ci);});
+      sr.addEventListener('click',e=>{if(e.target.tagName!=='INPUT'){const c=sr.querySelector('input');c.checked=!c.checked;subSel(sub.slug,c.checked,ci);}});
+      sl.appendChild(sr);
+    });
+    div.appendChild(row);div.appendChild(sl);tree.appendChild(div);
+  });
+  updSel();
+}
+function topen(ci){document.getElementById('s'+ci)?.classList.toggle('open');document.getElementById('t'+ci)?.classList.toggle('open');}
+function catSel(ci,v){(catalogue[ci].sous_categories||[]).forEach(s=>{if(v)selected.add(s.slug);else selected.delete(s.slug);});buildTree(document.getElementById('search').value);if(v)setTimeout(()=>{document.getElementById('s'+ci)?.classList.add('open');document.getElementById('t'+ci)?.classList.add('open');},10);}
+function subSel(slug,v,ci){if(v)selected.add(slug);else selected.delete(slug);buildTree(document.getElementById('search').value);setTimeout(()=>{document.getElementById('s'+ci)?.classList.add('open');document.getElementById('t'+ci)?.classList.add('open');},10);}
+function selAll(){catalogue?.forEach(c=>(c.sous_categories||[]).forEach(s=>selected.add(s.slug)));buildTree(document.getElementById('search').value);}
+function selNone(){selected.clear();buildTree(document.getElementById('search').value);}
+function filterTree(v){buildTree(v);}
+function updateThreadWarning(){
+  const v=parseInt(document.getElementById('threads-range').value);
+  document.getElementById('thread-warn').style.display=v>2?'block':'none';
+}
+function updSel(){const n=selected.size;document.getElementById('sel-info').textContent=n===0?'Aucune sélection':`${n} sous-catégorie${n>1?'s':''} sélectionnée${n>1?'s':''}`;}
+
+// ── File d'attente ─────────────────────────────────────────────
+function addToQueue(){
+  if(selected.size===0){alert('Sélectionnez au moins une sous-catégorie.');return;}
+  const cc=document.getElementById('country-sel').value;
+  selected.forEach(slug=>{
+    if(!queue.find(q=>q.slug===slug)){
+      const sub=catalogue?.flatMap(c=>c.sous_categories||[]).find(s=>s.slug===slug);
+      const cat=catalogue?.find(c=>(c.sous_categories||[]).some(s=>s.slug===slug));
+      queue.push({slug,label:sub?.label||slug,cat:cat?.label||'',nb:sub?.nb_entreprises||null,country:cc});
+    }
+  });
+  renderQ();goTo('queue');
+}
+function renderQ(){
+  document.getElementById('qbadge').textContent=queue.length;
+  document.getElementById('qbadge').className='nbadge'+(queue.length>0?' on':'');
+  const el=document.getElementById('qlist');
+  if(queue.length===0){el.innerHTML='<div class="empty">File vide.</div>';document.getElementById('qclabel').textContent='0 élément';document.getElementById('qsub').textContent='Aucune sous-catégorie';return;}
+  const tot=queue.reduce((s,q)=>s+(q.nb||0),0);
+  document.getElementById('qclabel').textContent=`${queue.length} sous-catégorie${queue.length>1?'s':''}`;
+  document.getElementById('qsub').textContent=`${queue.length} sous-catégorie${queue.length>1?'s':''} · ~${tot.toLocaleString()} entreprises`;
+  el.innerHTML='';
+  queue.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='qi';
+    const flag=q.country?` 🏳 ${q.country.toUpperCase()}`:' 🌍';
+    d.innerHTML=`<div style="flex:1;min-width:0"><div class="qn">${q.label}</div><div style="font-size:11px;color:#aaa">${q.cat}${q.nb?' · '+q.nb.toLocaleString()+' ent.':''}${flag}</div></div><span class="qd" onclick="rmQ(${i})">✕</span>`;
+    el.appendChild(d);
+  });
+}
+function rmQ(i){queue.splice(i,1);renderQ();}
+function clearQueue(){queue=[];renderQ();}
+
+// ── Extraction ─────────────────────────────────────────────────
+async function launchExtraction(){
+  if(!srvOk){alert('Serveur non connecté.');return;}
+  if(queue.length===0){alert('File vide.');return;}
+  const cc=queue[0].country||'';
+  const threads=parseInt(document.getElementById('threads-range').value)||1;
+  const enrich=document.getElementById('enrich-cb').checked;
+  const geocode=document.getElementById('geocode-cb').checked;
+  const body={slugs:queue.map(q=>q.slug),max_pages:parseInt(document.getElementById('max-p').value)||0,pause:parseFloat(document.getElementById('pause').value)||1.5,resume:document.getElementById('rcb').checked,country_code:cc,dedup:document.getElementById('dedup-cb').checked,threads,enrich,geocode};
+  try{
+    const r=await fetch(API+"/extract",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(d.error){alert('Erreur : '+d.error);return;}
+    jobId=d.job_id;lastLog=0;
+    // Sauvegarder le titre au lancement (avant que la queue soit modifiée)
+    window._jobTitle = queue.length===1
+      ? (catalogue?.flatMap(c=>c.sous_categories||[]).find(s=>s.slug===queue[0].slug)?.label || queue[0].slug)
+      : `${queue.length} sous-catégorie${queue.length>1?'s':''}`;
+    window._jobSlugs = queue.map(q=>q.slug);
+    goTo('extract');
+    document.getElementById('esub').textContent=`Job ${jobId} - ${queue.length} sous-catégorie(s)`;
+    document.getElementById('btnstop').disabled=false;
+    document.getElementById('jbadge').textContent='●';document.getElementById('jbadge').className='nbadge on';
+    document.getElementById('logbox').innerHTML='';
+    if(pollT)clearInterval(pollT);
+    pollT=setInterval(poll,1500);
+  }catch(e){alert('Erreur : '+e.message);}
+}
+async function stopJob(){
+  if(!jobId)return;
+  await fetch(API+`/job/${jobId}/stop`,{method:"POST"});
+  document.getElementById('btnstop').disabled=true;
+}
+async function poll(){
+  if(!jobId)return;
+  try{
+    const r=await fetch(API+`/job/${jobId}`);
+    const j=await r.json();
+    updateUI(j);
+    if(j.status!=='running'){
+      clearInterval(pollT);
+      document.getElementById('btnstop').disabled=true;
+      document.getElementById('jbadge').textContent=j.status==='done'?'✓':'!';
+      document.getElementById('jbadge').className='nbadge'+(j.status==='done'?' on':'');
+      // Notification de fin
+      notify(j);
+      // Ajout à l'historique
+      addToHistory(j);
+      loadFiles();
+      loadDash();
+    }
+  }catch(e){}
+}
+function updateUI(j){
+  document.getElementById('sdone').textContent=j.done;
+  document.getElementById('serr').textContent=j.errors;
+  document.getElementById('spage').textContent=j.total_pages>0?`${j.pages_done}/${j.total_pages}`:'-';
+  const sl={running:'⚡ En cours',done:'✅ Terminé',stopped:'⛔ Arrêté',error:'❌ Erreur'};
+  document.getElementById('sstatus').textContent=sl[j.status]||j.status;
+  const pct=j.total_pages>0?Math.round(j.pages_done/j.total_pages*100):0;
+  document.getElementById('pfill').style.width=Math.min(pct,100)+'%';
+  document.getElementById('plbl').textContent=j.slug_current?`${j.slug_current} · ${j.done} extraites`:'-';
+  const lb=document.getElementById('logbox');
+  j.log.slice(lastLog).forEach(e=>{const d=document.createElement('div');d.className='l'+e.type[0];d.textContent=`[${e.ts}] ${e.msg}`;lb.appendChild(d);});
+  lastLog=j.log.length;lb.scrollTop=lb.scrollHeight;
+  if(j.results&&j.results.length>0)fillRes(j.results);
+}
+function fillRes(data){
+  const tb=document.getElementById('rbody');tb.innerHTML='';
+  document.getElementById('rempty').style.display=data.length?'none':'block';
+  document.getElementById('rc').textContent=`${data.length} dernières entreprises`;
+  [...data].reverse().forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td title="${r.nom||''}">${r.nom||'-'}</td><td>${r.sous_categorie||'-'}</td><td>${r.pays||'-'}</td><td>${r.ville||'-'}</td><td>${r.telephone1||'-'}</td><td>${r.telephone2||'-'}</td><td>${r.site_web?'<a href="'+r.site_web+'" target="_blank" style="color:#1565c0">✓</a>':'-'}</td><td>${r.note||'-'}</td><td><span class="chip ${r.premium==='Oui'?'cy':'cn'}">${r.premium||'Non'}</span></td>`;
+    tb.appendChild(tr);
+  });
+}
+function dlCSV(){if(!jobId){alert('Aucun job actif.');return;}window.open(API+`/job/${jobId}/csv`);}
+function dlXLSX(){if(!jobId){alert('Aucun job actif.');return;}window.open(API+`/job/${jobId}/xlsx`);}
+
+// ── Historique ─────────────────────────────────────────────────
+function addToHistory(job){
+  const slugs=window._jobSlugs||job.slugs||[];
+  const entry={
+    id:job.id,
+    title:window._jobTitle||`${slugs.length} sous-catégorie${slugs.length>1?'s':''}`,
+    slugs,done:job.done,errors:job.errors,
+    status:job.status,
+    started:job.started_at,
+    finished:job.finished_at,
+    ts:new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+  };
+  history_.unshift(entry);
+  document.getElementById('hbadge').textContent=history_.length;
+  document.getElementById('hbadge').className='nbadge on';
+  renderHistory();
+  updateDashLastJob(entry);
+}
+function renderHistory(){
+  const el=document.getElementById('hist-list');
+  document.getElementById('hist-count').textContent=`${history_.length} extraction${history_.length>1?'s':''}`;
+  if(history_.length===0){el.innerHTML='<div class="empty">Aucune extraction cette session.</div>';return;}
+  el.innerHTML='';
+  history_.forEach(h=>{
+    const d=document.createElement('div');d.className='hist-item';
+    const iconMap={done:'✅',stopped:'⛔',error:'❌'};
+    const clsMap={done:'hi-done',stopped:'hi-stop',error:'hi-err'};
+    const pillMap={done:'p-done',stopped:'p-stop',error:'p-err'};
+    const labelMap={done:'Terminé',stopped:'Arrêté',error:'Erreur'};
+    d.innerHTML=`
+      <div class="hist-icon ${clsMap[h.status]||'hi-done'}">${iconMap[h.status]||'✅'}</div>
+      <div class="hist-info">
+        <div class="hist-title">${h.title}</div>
+        <div class="hist-meta">${h.ts} · ${h.slugs.length} sous-cat. · <span class="pill ${pillMap[h.status]||'p-done'}">${labelMap[h.status]||h.status}</span></div>
+      </div>
+      <div class="hist-stat">
+        <div class="hist-n">${h.done.toLocaleString()}</div>
+        <div class="hist-d">entreprises</div>
+        ${h.errors>0?`<div style="font-size:10px;color:#f44336">${h.errors} erreurs</div>`:''}
+      </div>
+      <button class="bsm" onclick="replayJob('${h.id}')" style="flex-shrink:0">⬇️ CSV</button>`;
+    el.appendChild(d);
+  });
+}
+function clearHistory(){history_=[];document.getElementById('hbadge').textContent='0';document.getElementById('hbadge').className='nbadge';renderHistory();}
+function replayJob(id){window.open(API+`/job/${id}/csv`);}
+
+// ── Dashboard ──────────────────────────────────────────────────
+async function loadDash(){
+  try{
+    const r=await fetch(API+"/files");
+    const files=await r.json();
+    const total=files.reduce((s,f)=>s+f.rows,0);
+    document.getElementById('db-total').textContent=total.toLocaleString();
+    document.getElementById('db-files').textContent=files.length;
+    document.getElementById('db-jobs').textContent=history_.length;
+    // Barres
+    const el=document.getElementById('db-bars');
+    if(files.length===0){el.innerHTML='<div class="empty">Aucune donnée</div>';return;}
+    const max=Math.max(...files.map(f=>f.rows),1);
+    const top=files.slice().sort((a,b)=>b.rows-a.rows).slice(0,12);
+    el.innerHTML='';
+    top.forEach((f,i)=>{
+      const pct=Math.round(f.rows/max*100);
+      const hue=Math.round(i*360/top.length);
+      const color=`hsl(${hue},60%,48%)`;
+      const d=document.createElement('div');d.className='bar-row';
+      d.innerHTML=`
+        <span class="bar-label" title="${f.name}">${f.name.replace('.csv','')}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+        <span class="bar-val">${f.rows.toLocaleString()}</span>`;
+      el.appendChild(d);
+    });
+  }catch(e){}
+}
+function updateDashLastJob(h){
+  const el=document.getElementById('db-last');
+  const bg=h.status==='done'?'linear-gradient(135deg,#1976D2,#42A5F5)':'linear-gradient(135deg,#c62828,#ef9a9a)';
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;background:${bg};border-radius:8px;color:#fff">
+    <div style="font-size:36px">${h.status==='done'?'✅':'⛔'}</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.title}</div>
+      <div style="font-size:12px;opacity:.85;margin-top:4px">${h.done.toLocaleString()} entreprises · ${h.ts}${h.errors>0?' · <span style="color:#ffcdd2">'+h.errors+' erreurs</span>':''}</div>
+    </div>
+    <button class="btn" onclick="window.open(API+'/job/${h.id}/csv')" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:12px;padding:6px 12px;flex-shrink:0">⬇️ CSV</button>
+    <button class="btn" onclick="window.open(API+'/job/${h.id}/xlsx')" style="background:rgba(255,255,255,.9);color:#217346;border:none;font-size:12px;padding:6px 12px;flex-shrink:0">📊 Excel</button>
+  </div>`;
+}
+
+// ── Fichiers ───────────────────────────────────────────────────
+async function loadFiles(){
+  try{
+    const r=await fetch(API+"/files");const files=await r.json();
+    document.getElementById('fbadge').textContent=files.length;
+    document.getElementById('fcount').textContent=`${files.length} fichier${files.length>1?'s':''} CSV`;
+    const el=document.getElementById('flist');
+    if(files.length===0){el.innerHTML='<div class="empty">Aucun fichier CSV dans goafrica_data/</div>';return;}
+    el.innerHTML='';
+    files.forEach(f=>{
+      const d=document.createElement('div');d.className='fi';
+      d.innerHTML=`
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:500;font-size:13px">📄 ${f.name}</div>
+          <div style="font-size:11px;color:#aaa;margin-top:2px">${f.rows.toLocaleString()} entreprises · ${f.size_kb} KB · ${f.modified}</div>
+        </div>
+        <a href="${API}/files/${f.name}" class="btn bs" style="font-size:12px;padding:6px 12px;text-decoration:none;flex-shrink:0">⬇️ CSV</a>
+        <button onclick="deleteFile('${f.name}', this)" class="btn" style="font-size:12px;padding:6px 10px;background:#fff;color:#c62828;border:1px solid #ffcdd2;flex-shrink:0">🗑</button>`;
+      el.appendChild(d);
+    });
+  }catch(e){}
+}
+
+async function deleteFile(filename, btn){
+  if(!confirm(`Supprimer "${filename}" définitivement ?`)) return;
+  btn.disabled = true;
+  btn.textContent = '...';
+  try{
+    const r = await fetch(API+'/files/'+filename, {method:'DELETE'});
+    const d = await r.json();
+    if(d.error){ alert('Erreur : '+d.error); btn.disabled=false; btn.textContent='🗑'; return; }
+    showToast('🗑', 'Fichier supprimé', filename, 3000);
+    loadFiles();
+    loadDash();
+  }catch(e){ alert('Erreur : '+e.message); btn.disabled=false; btn.textContent='🗑'; }
+}
+
+async function deleteAllFiles(){
+  const count = document.getElementById('fbadge').textContent;
+  if(!confirm(`Supprimer TOUS les ${count} fichiers CSV définitivement ?\nCette action est irréversible.`)) return;
+  try{
+    const r = await fetch(API+'/files', {method:'DELETE'});
+    const d = await r.json();
+    showToast('🗑', 'Fichiers supprimés', d.message, 4000);
+    loadFiles();
+    loadDash();
+  }catch(e){ alert('Erreur : '+e.message); }
+}
+
+
+// ── Charts ─────────────────────────────────────────────────────
+let chartInstances = {};
+const COLORS = [
+  '#2196F3','#4CAF50','#FF5722','#9C27B0','#FF9800',
+  '#00BCD4','#F44336','#8BC34A','#3F51B5','#FFC107',
+  '#E91E63','#009688','#FF4081','#CDDC39','#795548',
+  '#607D8B','#673AB7','#03A9F4','#76FF03','#FFD740'
+];
+
+// Palette douce pour barres multiples
+const COLORS_BAR = (n) => Array.from({length:n},(_,i)=>`hsl(${Math.round(i*360/n)},65%,52%)`);
+
+async function loadCharts(){
+  try{
+    const r = await fetch(API+'/stats');
+    const s = await r.json();
+
+    // Qualité
+    const pct = n => s.total > 0 ? Math.round(n/s.total*100)+'%' : '-';
+    document.getElementById('q-phone').textContent = pct(s.with_phone);
+    document.getElementById('q-site').textContent  = pct(s.with_site);
+    document.getElementById('q-note').textContent  = pct(s.with_note);
+    document.getElementById('q-total').textContent = s.total.toLocaleString();
+
+    // Helper création/destruction chart
+    function mkChart(id, type, labels, data, opts={}){
+      if(chartInstances[id]) chartInstances[id].destroy();
+      const ctx = document.getElementById(id).getContext('2d');
+      chartInstances[id] = new Chart(ctx, {
+        type, data:{
+          labels,
+          datasets:[{data, backgroundColor: type==='pie'||type==='doughnut' ? COLORS : '#111',
+            borderColor: type==='bar' ? '#111' : '#fff',
+            borderWidth: type==='bar' ? 0 : 2, borderRadius: type==='bar' ? 4 : 0}]
+        },
+        options:{responsive:true,plugins:{legend:{display:type!=='bar',position:'right'}},
+          scales: type==='bar' ? {x:{grid:{display:false}},y:{grid:{color:'#f0f0f0'}}} : {},
+          ...opts}
+      });
+    }
+
+    // Pays (barre horizontale colorée)
+    const paysKeys = Object.keys(s.by_country).slice(0,12);
+    const paysVals = paysKeys.map(k=>s.by_country[k]);
+    if(chartInstances['chart-pays']) chartInstances['chart-pays'].destroy();
+    chartInstances['chart-pays'] = new Chart(document.getElementById('chart-pays').getContext('2d'),{
+      type:'bar',
+      data:{labels:paysKeys,datasets:[{data:paysVals,
+        backgroundColor:COLORS_BAR(paysKeys.length),
+        borderRadius:4,borderWidth:0}]},
+      options:{responsive:true,indexAxis:'y',
+        plugins:{legend:{display:false}},
+        scales:{x:{grid:{color:'#f0f0f0'}},y:{grid:{display:false}}}}
+    });
+
+    // Premium (donut bicolore)
+    if(chartInstances['chart-premium']) chartInstances['chart-premium'].destroy();
+    chartInstances['chart-premium'] = new Chart(document.getElementById('chart-premium').getContext('2d'),{
+      type:'doughnut',
+      data:{labels:['⭐ Premium','Standard'],
+        datasets:[{data:[s.by_premium['Oui']||0, s.by_premium['Non']||0],
+          backgroundColor:['#FF9800','#90CAF9'],
+          borderColor:['#F57C00','#1976D2'],
+          borderWidth:2}]},
+      options:{responsive:true,cutout:'60%',
+        plugins:{legend:{position:'bottom',labels:{padding:16,font:{size:12}}},
+          tooltip:{callbacks:{label:ctx=>{
+            const total=(s.by_premium['Oui']||0)+(s.by_premium['Non']||0);
+            const pct=total>0?Math.round(ctx.parsed/total*100):0;
+            return ` ${ctx.label} : ${ctx.parsed.toLocaleString()} (${pct}%)`;
+          }}}}}
+    });
+
+    // Catégories (barre colorée)
+    const catKeys = Object.keys(s.by_category).slice(0,10);
+    const catVals = catKeys.map(k=>s.by_category[k]);
+    if(chartInstances['chart-cats']) chartInstances['chart-cats'].destroy();
+    chartInstances['chart-cats'] = new Chart(document.getElementById('chart-cats').getContext('2d'),{
+      type:'bar',
+      data:{labels:catKeys,datasets:[{data:catVals,
+        backgroundColor:COLORS_BAR(catKeys.length),
+        borderRadius:4,borderWidth:0}]},
+      options:{responsive:true,
+        plugins:{legend:{display:false}},
+        scales:{x:{grid:{display:false},ticks:{maxRotation:35,font:{size:10}}},y:{grid:{color:'#f0f0f0'}}}}
+    });
+
+    // Notes (barre dégradé vert)
+    const noteKeys = Object.keys(s.by_note).sort();
+    const noteColors = noteKeys.map(k=>{
+      const v=parseFloat(k)/5;
+      return `hsl(${Math.round(v*120)},65%,48%)`;  // rouge→vert
+    });
+    if(chartInstances['chart-notes']) chartInstances['chart-notes'].destroy();
+    chartInstances['chart-notes'] = new Chart(document.getElementById('chart-notes').getContext('2d'),{
+      type:'bar',
+      data:{labels:noteKeys.map(k=>k+'/5'),datasets:[{data:noteKeys.map(k=>s.by_note[k]),
+        backgroundColor:noteColors,borderRadius:4,borderWidth:0}]},
+      options:{responsive:true,
+        plugins:{legend:{display:false}},
+        scales:{x:{grid:{display:false}},y:{grid:{color:'#f0f0f0'}}}}
+    });
+
+    // Carte SVG Afrique simplifiée
+    drawAfricaMap(s.by_country);
+
+  }catch(e){ console.error('Stats erreur:', e); }
+}
+
+// ── Carte SVG Afrique ───────────────────────────────────────────
+const AFRICA_COORDS = {
+  "Cote d'Ivoire":{x:175,y:258}, "Côte d'Ivoire":{x:175,y:258},
+  "Senegal":{x:100,y:195},       "Sénégal":{x:100,y:195},
+  "Cameroun":{x:240,y:255},
+  "Togo":{x:200,y:250},
+  "Benin":{x:210,y:245},         "Bénin":{x:210,y:245},
+  "Mali":{x:160,y:195},
+  "Burkina Faso":{x:175,y:215},
+  "Guinee":{x:115,y:235},        "Guinée":{x:115,y:235},
+  "Maroc":{x:155,y:110},
+  "Algerie":{x:195,y:120},       "Algérie":{x:195,y:120},
+  "Tunisie":{x:225,y:120},
+  "Nigeria":{x:225,y:250},       "Nigéria":{x:225,y:250},
+  "Ghana":{x:185,y:248},
+  "Kenya":{x:330,y:280},
+  "Afrique du Sud":{x:265,y:400},
+  "Congo-Kinshasa":{x:280,y:295},
+  "Congo-Brazzaville":{x:255,y:290},
+  "Gabon":{x:240,y:280},
+  "Madagascar":{x:360,y:360},
+  "Egypte":{x:290,y:150},        "Égypte":{x:290,y:150},
+  "Niger":{x:210,y:190},
+  "Tchad":{x:265,y:210},
+  "Mauritanie":{x:120,y:170},
+  "Liberia":{x:135,y:255},       "Libéria":{x:135,y:255},
+  "Sierra Leone":{x:120,y:248},
+  "Gambie":{x:100,y:210},
+  "Burundi":{x:310,y:300},
+  "Rwanda":{x:315,y:295},
+  "Djibouti":{x:360,y:225},
+  "Ethiopie":{x:340,y:235},      "Éthiopie":{x:340,y:235},
+  "Maurice":{x:390,y:370},
+  "Angola":{x:255,y:330},
+  "Mozambique":{x:320,y:345},
+  "Tanzanie":{x:325,y:310},
+  "Ouganda":{x:320,y:280},
+  "Namibie":{x:240,y:370},
+  "Malawi":{x:315,y:335},
+  "Zambie":{x:290,y:335},
+  "Zimbabwe":{x:295,y:355},
+  "Botswana":{x:270,y:375},
+  "Erythree":{x:340,y:210},
+  "Somalie":{x:355,y:255},
+  "Soudan":{x:300,y:190},
+  "Libye":{x:250,y:140},
+  "Rep. Centrafricaine":{x:270,y:255},
+  "Guinee Equatoriale":{x:230,y:268},
+  "Cap-Vert":{x:65,y:205},
+  "Comores":{x:355,y:320},
+  "Seychelles":{x:385,y:295},
+};
+
+let leafletMap = null;
+let mapMarkers = [];
+
+function drawAfricaMap(byCountry){
+  const el = document.getElementById('africa-map');
+
+  // Coordonnées GPS réelles des pays africains
+  const GPS = {
+    "Cote d'Ivoire":[7.54,-5.55],    "Côte d'Ivoire":[5.35,-4.00],
+    "Senegal":[14.69,-17.44],         "Sénégal":[14.69,-17.44],
+    "Cameroun":[3.86,11.52],
+    "Togo":[6.14,1.22],
+    "Benin":[9.31,2.32],              "Bénin":[9.31,2.32],
+    "Mali":[12.65,-8.00],
+    "Burkina Faso":[12.36,-1.53],
+    "Guinee":[11.79,-15.18],          "Guinée":[9.54,-13.67],
+    "Maroc":[33.99,-6.85],
+    "Algerie":[36.74,3.06],           "Algérie":[36.74,3.06],
+    "Tunisie":[36.82,10.17],
+    "Nigeria":[9.06,8.68],            "Nigéria":[9.06,7.49],
+    "Ghana":[7.95,-1.02],
+    "Kenya":[-1.29,36.82],
+    "Afrique du Sud":[-25.75,28.19],
+    "Congo-Kinshasa":[-4.32,15.33],
+    "Congo-Brazzaville":[-4.27,15.28],
+    "Gabon":[0.41,9.44],
+    "Madagascar":[-18.91,47.54],
+    "Egypte":[30.06,31.25],           "Égypte":[30.06,31.25],
+    "Niger":[13.51,2.11],
+    "Tchad":[12.10,15.04],
+    "Mauritanie":[18.08,-15.97],
+    "Liberia":[6.30,-10.80],          "Libéria":[6.30,-10.80],
+    "Sierra Leone":[8.49,-13.23],
+    "Gambie":[13.45,-16.58],
+    "Burundi":[-3.38,29.36],
+    "Rwanda":[-1.94,30.06],
+    "Djibouti":[11.59,43.15],
+    "Ethiopie":[9.02,38.75],          "Éthiopie":[9.02,38.75],
+    "Maurice":[-20.16,57.50],
+    "Angola":[-8.84,13.23],
+    "Mozambique":[-18.67,35.53],
+    "Tanzanie":[-6.18,35.74],
+    "Ouganda":[0.32,32.58],
+    "Namibie":[-22.56,17.08],
+    "Malawi":[-13.97,33.79],
+    "Zambie":[-15.42,28.28],
+    "Zimbabwe":[-17.83,31.05],
+    "Botswana":[-24.65,25.91],
+    "Somalie":[2.04,45.34],
+    "Soudan":[15.55,32.53],
+    "Libye":[32.89,13.18],
+    "Rep. Centrafricaine":[4.36,18.56],
+    "Erythree":[15.34,38.93],
+    "Comores":[-11.70,43.26],
+    "Cap-Vert":[14.93,-23.51],
+    "Seychelles":[-4.68,55.49],
+    "Guinee Equatoriale":[3.75,8.78],
+    "Maroc":[31.79,-7.09],
+  };
+
+  const max = Math.max(...Object.values(byCountry), 1);
+  const items = Object.entries(byCountry).sort((a,b)=>b[1]-a[1]);
+
+  // Initialiser ou réutiliser la carte Leaflet
+  if(!leafletMap){
+    leafletMap = L.map('africa-map', {
+      center:[5,20], zoom:3,
+      minZoom:2, maxZoom:8,
+      zoomControl:true,
+      scrollWheelZoom:true,
+    });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      attribution:'© OpenStreetMap',
+      opacity:0.85
+    }).addTo(leafletMap);
+  } else {
+    // Supprimer les anciens marqueurs
+    mapMarkers.forEach(m=>leafletMap.removeLayer(m));
+    mapMarkers=[];
+  }
+
+  let legend = '';
+  items.forEach(([pays, nb], i) => {
+    const gps = GPS[pays];
+    if(!gps) return;
+    const hue = Math.round(i * 360 / Math.min(items.length, 20));
+    const color = `hsl(${hue},65%,45%)`;
+    const r = Math.max(18, Math.min(55, Math.sqrt(nb/max)*58));
+
+    // Cercle SVG personnalisé comme icône Leaflet
+    const svgIcon = L.divIcon({
+      className:'',
+      html:`<div style="
+        width:${r*2}px;height:${r*2}px;
+        background:${color};
+        border-radius:50%;
+        border:2.5px solid white;
+        box-shadow:0 2px 8px rgba(0,0,0,.3);
+        display:flex;align-items:center;justify-content:center;
+        color:white;font-size:${r>25?11:9}px;font-weight:700;
+        font-family:sans-serif;text-align:center;line-height:1.2;
+        opacity:.9;cursor:pointer;
+        transform:translate(-50%,-50%)"
+      >${nb>=1000?Math.round(nb/1000)+'k':nb}</div>`,
+      iconSize:[r*2,r*2],
+      iconAnchor:[r,r],
+    });
+
+    const marker = L.marker(gps, {icon:svgIcon})
+      .bindPopup(`<b>${pays}</b><br>${nb.toLocaleString()} entreprises`, {closeButton:false})
+      .addTo(leafletMap);
+
+    marker.on('mouseover', function(){ this.openPopup(); });
+    mapMarkers.push(marker);
+
+    legend += `<span style="display:flex;align-items:center;gap:4px;padding:3px 8px;background:#f8f8f8;border-radius:20px;border:1px solid #eee;cursor:pointer"
+      onclick="leafletMap.setView([${gps[0]},${gps[1]}],5)">
+      <span style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0"></span>
+      <span style="font-size:11px">${pays} (${nb.toLocaleString()})</span></span>`;
+  });
+
+  // Ajuster la vue sur les marqueurs si il y en a
+  if(mapMarkers.length > 0){
+    const group = L.featureGroup(mapMarkers);
+    leafletMap.fitBounds(group.getBounds().pad(0.15));
+  }
+
+  document.getElementById('map-legend').innerHTML = legend ||
+    '<span style="font-size:12px;color:#aaa">Aucune donnée disponible</span>';
+
+  // Forcer le redimensionnement (parfois nécessaire avec display:none)
+  setTimeout(()=>{ if(leafletMap) leafletMap.invalidateSize(); }, 100);
+}
+
+// ── Recherche ──────────────────────────────────────────────────
+let searchOffset = 0, searchTotal = 0, searchLimit = 50;
+
+async function loadSearchFilters(force=false){
+  try{
+    const r = await fetch(API+'/stats');
+    const s = await r.json();
+    if(s.total === 0) return;  // Pas de données, inutile de peupler
+
+    // Peupler le select Pays (trié alphabétiquement)
+    const paysEl = document.getElementById('s-pays');
+    const savedPays = paysEl.value;
+    paysEl.innerHTML = '<option value="">🌍 Tous les pays</option>';
+    Object.keys(s.by_country).sort().forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p;
+      opt.textContent = p + ' (' + s.by_country[p].toLocaleString() + ')';
+      paysEl.appendChild(opt);
+    });
+    if(savedPays) paysEl.value = savedPays;  // Restaurer la sélection
+
+    // Peupler le select Catégorie (trié par nb d'entreprises décroissant)
+    const catEl = document.getElementById('s-cat');
+    const savedCat = catEl.value;
+    catEl.innerHTML = '<option value="">📂 Toutes les catégories</option>';
+    Object.entries(s.by_category).sort((a,b)=>b[1]-a[1]).forEach(([c, nb]) => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c + ' (' + nb.toLocaleString() + ')';
+      catEl.appendChild(opt);
+    });
+    if(savedCat) catEl.value = savedCat;  // Restaurer la sélection
+
+  }catch(e){}
+}
+let searchDebounce = null;
+
+function debounceSearch(){
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(()=>{ searchOffset=0; runSearch(); }, 400);
+}
+
+async function runSearch(){
+  const q       = document.getElementById('s-q').value;
+  const pays    = document.getElementById('s-pays').value;
+  const cat     = document.getElementById('s-cat').value;
+  const premium = document.getElementById('s-premium').value;
+  // Pas de blocage si filtres vides : on affiche tout
+  try{
+    const params = new URLSearchParams({q,pays,cat,premium,limit:searchLimit,offset:searchOffset});
+    const r = await fetch(API+'/search?'+params);
+    const d = await r.json();
+    searchTotal = d.total;
+    document.getElementById('s-count').textContent = `${d.total.toLocaleString()} résultat${d.total>1?'s':''} trouvé${d.total>1?'s':''}`;
+    const body = document.getElementById('s-body');
+    body.innerHTML = '';
+    document.getElementById('s-empty').style.display = d.results.length ? 'none' : 'block';
+    d.results.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td title="${r.nom}">${r.nom||'-'}</td>
+        <td>${r.sous_categorie||'-'}</td><td>${r.pays||'-'}</td><td>${r.ville||'-'}</td>
+        <td>${r.telephone1||'-'}</td>
+        <td>${r.site_web?'<a href="'+r.site_web+'" target="_blank" style="color:#1565c0">✓</a>':'-'}</td>
+        <td>${r.note||'-'}</td>
+        <td><span class="chip ${r.premium==='Oui'?'cy':'cn'}">${r.premium||'Non'}</span></td>`;
+      body.appendChild(tr);
+    });
+    // Pagination
+    const pages = Math.ceil(d.total / searchLimit);
+    const cur   = Math.floor(searchOffset / searchLimit) + 1;
+    document.getElementById('s-page-info').textContent = pages > 1 ? `Page ${cur} / ${pages}` : '';
+    document.getElementById('s-prev').disabled = searchOffset === 0;
+    document.getElementById('s-next').disabled = searchOffset + searchLimit >= d.total;
+  }catch(e){ document.getElementById('s-count').textContent = 'Erreur serveur'; }
+}
+
+function searchPage(dir){
+  searchOffset = Math.max(0, searchOffset + dir * searchLimit);
+  runSearch();
+}
+
+async function exportSearch(){
+  const q=document.getElementById('s-q').value,pays=document.getElementById('s-pays').value,
+        cat=document.getElementById('s-cat').value,premium=document.getElementById('s-premium').value;
+  const params = new URLSearchParams({q,pays,cat,premium,limit:9999,offset:0});
+  const r = await fetch(API+'/search?'+params);
+  const d = await r.json();
+  if(!d.results.length){alert('Aucun résultat à exporter.');return;}
+  const hdr = ['nom','url_fiche','sous_categorie','pays','ville','telephone1','telephone2','site_web','note','premium','adresse'];
+  const csv = [hdr,...d.results.map(r=>hdr.map(h=>`"${(r[h]||'').replace(/"/g,'""')}"`))]
+    .map(r=>r.join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download = `recherche_goafrica_${d.total}ent.csv`;
+  a.click();
+}
+
+// ── Email ──────────────────────────────────────────────────────
+async function loadEmailSettings(){
+  try{
+    const r = await fetch(API+'/settings');
+    const s = await r.json();
+    const e = s.email || {};
+    document.getElementById('em-host').value    = e.smtp_host || 'smtp.gmail.com';
+    document.getElementById('em-port').value    = e.smtp_port || 587;
+    document.getElementById('em-user').value    = e.user      || '';
+    document.getElementById('em-pass').value    = e.password  ? '***' : '';
+    document.getElementById('em-to').value      = e.to        || '';
+    document.getElementById('em-attach').checked = e.attach_csv !== false;
+    document.getElementById('em-enabled').checked = !!e.enabled;
+  }catch(e){}
+}
+
+function getEmailData(){
+  return {email:{
+    smtp_host:  document.getElementById('em-host').value,
+    smtp_port:  parseInt(document.getElementById('em-port').value),
+    user:       document.getElementById('em-user').value,
+    password:   document.getElementById('em-pass').value,
+    to:         document.getElementById('em-to').value,
+    attach_csv: document.getElementById('em-attach').checked,
+    enabled:    document.getElementById('em-enabled').checked,
+  }};
+}
+
+async function saveEmail(){
+  try{
+    const r = await fetch(API+'/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(getEmailData())});
+    const d = await r.json();
+    showStatus('em-status', true, '✅ '+d.message);
+  }catch(e){ showStatus('em-status', false, '❌ Erreur : '+e.message); }
+}
+
+async function testEmail(){
+  showStatus('em-status', null, '⏳ Envoi en cours...');
+  try{
+    const r = await fetch(API+'/email/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(getEmailData())});
+    const d = await r.json();
+    showStatus('em-status', d.ok, (d.ok?'✅ ':'❌ ')+d.message);
+  }catch(e){ showStatus('em-status', false, '❌ Erreur : '+e.message); }
+}
+
+function showStatus(id, ok, msg){
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  el.className = ok===true ? 'status-ok' : ok===false ? 'status-err' : '';
+  el.style.background = ok===null ? '#f8f8f8' : '';
+  el.style.border     = ok===null ? '1px solid #eee' : '';
+  el.style.color      = ok===null ? '#888' : '';
+  el.style.padding    = '8px 14px';
+  el.style.borderRadius = '6px';
+  el.style.fontSize   = '13px';
+  el.textContent = msg;
+}
+// ── Navigation ─────────────────────────────────────────────────
+
+// ── Planification ──────────────────────────────────────────────
+async function addSchedule(){
+  if(queue.length===0){alert('Remplissez la file d\'attente dans Configuration.');return;}
+  const runAt=document.getElementById('sched-time').value;
+  const repeat=document.getElementById('sched-repeat').value;
+  const cc=document.getElementById('sched-country').value;
+  const threads=parseInt(document.getElementById('sched-threads').value)||1;
+  const maxP=parseInt(document.getElementById('sched-maxp').value)||0;
+  try{
+    const r=await fetch(API+'/schedule',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({slugs:queue.map(q=>q.slug),run_at:runAt,repeat,country_code:cc,threads,max_pages:maxP})});
+    const d=await r.json();
+    if(d.error){alert('Erreur : '+d.error);return;}
+    showToast('⏰','Planification créée',`Extraction programmée à ${runAt} (${repeat})`,5000);
+    loadSchedules();
+  }catch(e){alert('Erreur : '+e.message);}
+}
+
+async function loadSchedules(){
+  try{
+    const r=await fetch(API+'/schedule');
+    const scheds=await r.json();
+    document.getElementById('schbadge').textContent=scheds.length;
+    document.getElementById('schbadge').className='nbadge'+(scheds.length>0?' on':'');
+    const el=document.getElementById('sched-list');
+    if(scheds.length===0){el.innerHTML='<div class="empty">Aucune planification active.</div>';return;}
+    el.innerHTML='';
+    scheds.forEach(s=>{
+      const d=document.createElement('div');d.className='sched-item';
+      const repeatLabel={once:'Une fois',daily:'Quotidien',weekly:'Hebdo'}[s.repeat]||s.repeat;
+      d.innerHTML=`
+        <div class="sched-icon">⏰</div>
+        <div class="sched-info">
+          <div class="sched-title">${s.slugs.length} sous-catégorie${s.slugs.length>1?'s':''} · ${s.run_at}</div>
+          <div class="sched-meta">${repeatLabel} · ${s.threads} thread(s) · ${s.country_code||'Toute Afrique'} · Créé ${new Date(s.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>
+          ${s.last_run?`<div style="font-size:10px;color:#4caf50;margin-top:2px">Dernier run : ${new Date(s.last_run).toLocaleTimeString('fr-FR')}</div>`:''}
+        </div>
+        <span class="sched-del" onclick="deleteSchedule('${s.id}')">🗑</span>`;
+      el.appendChild(d);
+    });
+  }catch(e){}
+}
+
+async function deleteSchedule(id){
+  await fetch(API+'/schedule/'+id,{method:'DELETE'});
+  loadSchedules();
+  showToast('🗑','Planification supprimée','',3000);
+}
+
+// Mise à jour info file dans page planification
+function updateSchedQueueInfo(){
+  const el=document.getElementById('sched-queue-info');
+  if(!el)return;
+  if(queue.length===0){el.textContent='Remplissez la file d\'attente';el.style.color='#aaa';return;}
+  el.textContent=`${queue.length} sous-catégorie${queue.length>1?'s':''}  dans la file`;
+  el.style.color='#2e7d32';
+}
+
+// ── Enrichissement ─────────────────────────────────────────────
+let enrichSlugs=[];
+async function loadEnrichFiles(){
+  try{
+    const r=await fetch(API+'/files');
+    const files=await r.json();
+    const el=document.getElementById('enrich-files');
+    if(files.length===0){el.innerHTML='<div class="empty">Aucun CSV disponible - lancez une extraction.</div>';return;}
+    el.innerHTML='';
+    files.forEach(f=>{
+      const d=document.createElement('div');d.className='enrich-item';
+      const enriched=f.name.includes('_enriched');
+      d.innerHTML=`
+        <input type="checkbox" id="ef-${f.slug}" value="${f.slug}" ${enriched?'disabled':''}>
+        <label for="ef-${f.slug}" style="flex:1;cursor:pointer;margin:0;font-size:13px;color:${enriched?'#aaa':'#333'}">
+          ${enriched?'✅':''} ${f.name}
+        </label>
+        <span style="font-size:11px;color:#aaa">${f.rows.toLocaleString()} ent.</span>`;
+      el.appendChild(d);
+    });
+    el.innerHTML+='<div style="margin-top:10px"><button class="btn bp" onclick="selectEnrich()">Enrichir la sélection →</button></div>';
+  }catch(e){document.getElementById('enrich-files').innerHTML='<div class="empty">Serveur non disponible</div>';}
+}
+
+document.getElementById && document.addEventListener('change',e=>{
+  if(e.target.id==='enrich-geo'){
+    document.getElementById('geocode-warn').style.display=e.target.checked?'block':'none';
+  }
+});
+
+function selectEnrich(){
+  const checked=[...document.querySelectorAll('[id^="ef-"]:checked')].map(c=>c.value);
+  if(checked.length===0){alert('Sélectionnez au moins un fichier.');return;}
+  enrichSlugs=checked;
+  document.getElementById('enrich-selected-label').textContent=`${checked.length} fichier${checked.length>1?'s':''} sélectionné${checked.length>1?'s':''} : ${checked.join(', ')}`;
+  document.getElementById('enrich-options-card').style.display='block';
+  document.getElementById('enrich-options-card').scrollIntoView({behavior:'smooth'});
+}
+
+function cancelEnrichSel(){
+  enrichSlugs=[];
+  document.getElementById('enrich-options-card').style.display='none';
+  document.getElementById('enrich-progress-card').style.display='none';
+}
+
+async function launchEnrich(){
+  if(enrichSlugs.length===0)return;
+  const geocode=document.getElementById('enrich-geo').checked;
+  const cc=document.getElementById('enrich-country').value;
+  try{
+    const r=await fetch(API+'/enrich',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slugs:enrichSlugs,country_code:cc,geocode})});
+    const d=await r.json();
+    if(d.error){alert('Erreur : '+d.error);return;}
+    document.getElementById('enrich-progress-card').style.display='block';
+    document.getElementById('enrich-log').innerHTML='';
+    pollEnrich(d.job_id);
+  }catch(e){alert('Erreur : '+e.message);}
+}
+
+async function pollEnrich(jid){
+  const lb=document.getElementById('enrich-log');
+  let lastN=0;
+  const t=setInterval(async()=>{
+    try{
+      const r=await fetch(API+'/job/'+jid);
+      const j=await r.json();
+      j.log.slice(lastN).forEach(e=>{
+        const d=document.createElement('div');
+        d.className='l'+e.type[0];
+        d.textContent=`[${e.ts}] ${e.msg}`;
+        lb.appendChild(d);
+      });
+      lastN=j.log.length;lb.scrollTop=lb.scrollHeight;
+      document.getElementById('enrich-prog-label').textContent=`${j.done} entreprises enrichies`;
+      if(j.status!=='running'){
+        clearInterval(t);
+        showToast('✨','Enrichissement terminé',`${j.done} entreprises enrichies`,6000);
+        loadEnrichFiles();
+        loadFiles();
+      }
+    }catch(e){clearInterval(t);}
+  },1500);
+}
+function goTo(p){
+  document.querySelectorAll('.pg').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  document.getElementById('pg-'+p).classList.add('active');
+  document.getElementById('nav-'+p).classList.add('active');
+  if(p==='files')loadFiles();
+  if(p==='dash')loadDash();
+  if(p==='history')renderHistory();
+  if(p==='schedule'){loadSchedules();updateSchedQueueInfo();}
+  if(p==='enrich')loadEnrichFiles();
+  if(p==='charts')loadCharts();
+  if(p==='search'){ runSearch(); }
+  if(p==='email')loadEmailSettings();
+}
+
+checkServer();
+</script>
+</body>
+</html>
